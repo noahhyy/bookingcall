@@ -1,34 +1,699 @@
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#090a10"><title>Book a Call with James</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#090a10">
+<title>Book a Call with James</title>
 <style>
-:root{color-scheme:dark;--bg:#090a10;--panel:#11131d;--line:#252838;--muted:#9298aa;--text:#f5f6fb;--accent:#9b8cff;--accent2:#7463e8}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#28204c 0,transparent 48%),var(--bg);color:var(--text);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,sans-serif;min-height:100vh}.wrap{width:min(1080px,calc(100% - 36px));margin:auto}.nav{height:82px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ffffff12}.brand{font-weight:750;letter-spacing:-.5px}.brand span{color:var(--accent)}.nav a{color:#c9cbd8;text-decoration:none;font-size:13px}.hero{padding:64px 0 34px;text-align:center}.eyebrow{color:#b7adff;text-transform:uppercase;letter-spacing:2px;font-size:11px;font-weight:700}.hero h1{font-size:clamp(38px,7vw,64px);line-height:1.04;letter-spacing:-2.8px;margin:15px 0}.hero p{color:var(--muted);max-width:520px;margin:0 auto}.booking{display:grid;grid-template-columns:1fr 1fr;gap:18px;max-width:900px;margin:30px auto 80px}.card{background:linear-gradient(145deg,#151724,#10121b);border:1px solid var(--line);border-radius:18px;padding:24px;box-shadow:0 20px 70px #0004}.card h2{font-size:17px;margin:0 0 6px}.sub{font-size:12px;color:var(--muted);margin:0 0 20px}.field{display:grid;gap:7px;margin:14px 0}.field label{font-size:12px;color:#c5c8d4}.field input,.field textarea{width:100%;border:1px solid var(--line);border-radius:9px;background:#0b0d15;color:var(--text);padding:12px;font:inherit;outline:none}.field input:focus,.field textarea:focus{border-color:var(--accent)}.field textarea{resize:vertical;min-height:80px}.calendar-head{display:flex;align-items:center;justify-content:space-between;margin:10px 0 16px}.calendar-head strong{font-size:14px}.arrow{border:1px solid var(--line);background:#191c29;color:white;border-radius:8px;width:32px;height:32px;cursor:pointer}.days,.dates{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center}.days span{font-size:10px;color:var(--muted);padding:7px 0}.day{border:1px solid transparent;background:transparent;color:#e9eaf1;border-radius:9px;aspect-ratio:1;cursor:pointer;font:inherit;font-size:12px}.day:hover:not(:disabled),.day.selected{background:#332b5d;border-color:#8c7cff;color:#fff}.day:disabled{opacity:.2;cursor:not-allowed}.slots{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:14px}.slot{padding:10px;border:1px solid var(--line);border-radius:9px;background:#0c0e16;color:#e8e8f2;cursor:pointer;font-size:12px}.slot:hover,.slot.selected{border-color:var(--accent);background:#292347}.slot:disabled{opacity:.25;cursor:not-allowed}.primary{width:100%;border:0;border-radius:10px;background:linear-gradient(100deg,#9a88ff,#7564e9);color:#fff;padding:13px;font-weight:750;cursor:pointer;margin-top:12px}.primary:disabled{opacity:.5;cursor:not-allowed}.note{font-size:11px;color:var(--muted);margin-top:14px}.status{font-size:12px;margin-top:12px;min-height:18px;color:#c6bcff}.success{padding:20px;border:1px solid #4c9c76;border-radius:12px;background:#13251d}.footer{text-align:center;color:#686f80;font-size:11px;padding:0 0 28px}@media(max-width:700px){.booking{grid-template-columns:1fr}.hero{padding:48px 0 20px}.card{padding:19px}}
-</style></head>
-<body><div class="wrap">
-<header class="nav"><div class="brand">JAMES<span>.</span></div><a href="/admin">Admin access</a></header>
-<section class="hero"><div class="eyebrow">One-on-one conversation</div><h1>Let's make time<br>to talk.</h1><p>Choose a time that works for you and book a call with James. Your confirmation will arrive by email.</p></section>
-<main class="booking">
-<section class="card"><h2>Choose a date & time</h2><p class="sub">Calls are 30 minutes · Eastern Time</p>
-<div class="calendar-head"><button class="arrow" id="prev" aria-label="Previous month">‹</button><strong id="month"></strong><button class="arrow" id="next" aria-label="Next month">›</button></div>
-<div class="days"><span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span></div><div class="dates" id="dates"></div>
-<div style="margin-top:22px;font-size:12px;color:#c5c8d4">Available times <span id="picked" style="color:var(--muted)"></span></div><div class="slots" id="slots"><p class="sub">Select a date to see available times.</p></div>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+:root {
+  color-scheme: dark;
+  --bg: #090a10;
+  --panel: #11131d;
+  --line: #272a3a;
+  --muted: #9298aa;
+  --text: #f5f6fb;
+  --accent: #9b8cff;
+  --accent2: #7463e8;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background:
+    radial-gradient(ellipse at 50% -15%, #33265c 0%, transparent 48%),
+    var(--bg);
+  color: var(--text);
+  font-family: Inter, sans-serif;
+}
+
+button, input, textarea { font: inherit; }
+
+.wrap {
+  width: min(1050px, calc(100% - 36px));
+  margin: auto;
+}
+
+nav {
+  height: 78px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #ffffff12;
+}
+
+.logo {
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: -1px;
+}
+
+.logo span { color: var(--accent); }
+
+nav a {
+  color: #c6c6d5;
+  text-decoration: none;
+  font-size: 13px;
+}
+
+nav a:hover { color: white; }
+
+.hero {
+  text-align: center;
+  padding: 75px 0 35px;
+}
+
+.eyebrow {
+  color: #b9adff;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 2.5px;
+  font-weight: 700;
+}
+
+.hero h1 {
+  font-size: clamp(42px, 7vw, 68px);
+  line-height: 1.05;
+  letter-spacing: -3px;
+  margin: 18px 0;
+}
+
+.hero p {
+  max-width: 480px;
+  margin: auto;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+.booking {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+  max-width: 920px;
+  margin: 35px auto 75px;
+}
+
+.card {
+  background: linear-gradient(145deg, #171925, #10121b);
+  border: 1px solid var(--line);
+  border-radius: 17px;
+  padding: 26px;
+  box-shadow: 0 20px 70px #0004;
+}
+
+.card h2 {
+  font-size: 17px;
+  margin: 0 0 7px;
+}
+
+.sub {
+  color: var(--muted);
+  font-size: 12px;
+  margin: 0 0 23px;
+  line-height: 1.7;
+}
+
+.calendar-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 15px;
+}
+
+.calendar-head strong { font-size: 14px; }
+
+.arrow {
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  color: white;
+  background: #1a1d2a;
+  cursor: pointer;
+}
+
+.arrow:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+
+.arrow:disabled {
+  opacity: .3;
+  cursor: not-allowed;
+}
+
+.days, .dates {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+  text-align: center;
+}
+
+.days span {
+  color: var(--muted);
+  font-size: 10px;
+  padding: 9px 0;
+}
+
+.day {
+  aspect-ratio: 1;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: transparent;
+  color: white;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.day:hover:not(:disabled),
+.day.selected {
+  background: #342c5e;
+  border-color: var(--accent);
+}
+
+.day:disabled {
+  opacity: .18;
+  cursor: not-allowed;
+}
+
+.slot-heading {
+  margin-top: 25px;
+  font-size: 12px;
+  color: #d3d3e0;
+}
+
+.slots {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 9px;
+  margin-top: 12px;
+}
+
+.slot {
+  padding: 12px 8px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: #0c0e16;
+  color: #eee;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.slot:hover:not(:disabled),
+.slot.selected {
+  background: #302750;
+  border-color: var(--accent);
+}
+
+.slot:disabled {
+  opacity: .25;
+  cursor: not-allowed;
+}
+
+.empty {
+  grid-column: 1 / -1;
+  color: var(--muted);
+  font-size: 12px;
+  padding: 10px 0;
+}
+
+.field {
+  display: grid;
+  gap: 8px;
+  margin: 17px 0;
+}
+
+.field label {
+  color: #d0d0dd;
+  font-size: 12px;
+}
+
+.field input, .field textarea {
+  width: 100%;
+  padding: 13px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  outline: none;
+  background: #0b0d15;
+  color: white;
+  font-size: 13px;
+}
+
+.field input:focus, .field textarea:focus {
+  border-color: var(--accent);
+}
+
+.field textarea {
+  min-height: 100px;
+  resize: vertical;
+}
+
+.primary {
+  width: 100%;
+  padding: 14px;
+  margin-top: 12px;
+  border: 0;
+  border-radius: 10px;
+  background: linear-gradient(100deg, #9b89ff, #7463e8);
+  color: white;
+  font-weight: 700;
+  font-size: 13px;
+  cursor: pointer;
+  transition: opacity .2s, transform .2s;
+}
+
+.primary:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.primary:disabled {
+  opacity: .4;
+  cursor: not-allowed;
+}
+
+.note {
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.7;
+}
+
+.status {
+  min-height: 20px;
+  margin-top: 12px;
+  font-size: 12px;
+  color: #c1b5ff;
+}
+
+.status.error { color: #ff8585; }
+
+.success {
+  padding: 25px 20px;
+  border: 1px solid #477c62;
+  background: #14251d;
+  border-radius: 12px;
+}
+
+.success h2 { color: #9be0b8; }
+
+.success p {
+  font-size: 13px;
+  line-height: 1.8;
+  color: #d4e7db;
+}
+
+.footer {
+  padding: 0 0 30px;
+  text-align: center;
+  color: #73788a;
+  font-size: 11px;
+}
+
+@media(max-width: 700px) {
+  .booking { grid-template-columns: 1fr; }
+  .hero { padding: 55px 0 25px; }
+  .card { padding: 20px; }
+  .hero h1 { letter-spacing: -2px; }
+}
+</style>
+</head>
+
+<body>
+<div class="wrap">
+
+<nav>
+  <div class="logo">JAMES<span>.</span></div>
+  <a href="/admin">Admin access ↗</a>
+</nav>
+
+<section class="hero">
+  <div class="eyebrow">One-on-one conversation</div>
+  <h1>Let's make time<br>to talk.</h1>
+  <p>
+    Have something to discuss? Choose a date and time
+    that works for you and book a private call with James.
+    Your confirmation will arrive by email.
+  </p>
 </section>
-<section class="card"><h2>Your details</h2><p class="sub">Add your details to confirm the booking.</p>
-<form id="form"><div class="field"><label for="name">Full name</label><input id="name" name="name" autocomplete="name" required minlength="2" maxlength="100" placeholder="Your name"></div>
-<div class="field"><label for="email">Email address</label><input id="email" name="email" type="email" autocomplete="email" required placeholder="you@example.com"></div>
-<div class="field"><label for="reason">What would you like to discuss? <span style="color:var(--muted)">(optional)</span></label><textarea id="reason" name="reason" maxlength="1000" placeholder="A little context for the call..."></textarea></div>
-<div class="note">By booking, you agree to receive emails about this appointment.</div><button class="primary" id="submit" disabled>Confirm booking</button><div class="status" id="status" role="status"></div></form>
-</section></main><div class="footer">© <span id="year"></span> Book a Call with James</div></div>
+
+<main class="booking">
+
+<section class="card">
+  <h2>Select your appointment</h2>
+  <p class="sub">30-minute calls · Eastern Time</p>
+
+  <div class="calendar-head">
+    <button class="arrow" id="prev" aria-label="Previous month">‹</button>
+    <strong id="month"></strong>
+    <button class="arrow" id="next" aria-label="Next month">›</button>
+  </div>
+
+  <div class="days">
+    <span>Sun</span><span>Mon</span><span>Tue</span>
+    <span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
+  </div>
+
+  <div class="dates" id="dates"></div>
+
+  <div class="slot-heading">
+    Available times <span id="picked" style="color:var(--muted)"></span>
+  </div>
+
+  <div class="slots" id="slots">
+    <p class="empty">Select a date to see available times.</p>
+  </div>
+</section>
+
+<section class="card">
+  <h2>Your information</h2>
+  <p class="sub">Enter your details to confirm your appointment.</p>
+
+  <form id="form">
+    <div class="field">
+      <label for="name">Full name</label>
+      <input id="name" name="name" required minlength="2"
+        maxlength="100" autocomplete="name"
+        placeholder="Enter your full name">
+    </div>
+
+    <div class="field">
+      <label for="email">Email address</label>
+      <input id="email" name="email" type="email"
+        required maxlength="254" autocomplete="email"
+        placeholder="you@example.com">
+    </div>
+
+    <div class="field">
+      <label for="reason">What would you like to discuss?</label>
+      <textarea id="reason" name="reason"
+        maxlength="1000"
+        placeholder="Tell James a little about what you'd like to discuss..."></textarea>
+    </div>
+
+    <p class="note">
+      By confirming, you agree to receive emails regarding your appointment.
+    </p>
+
+    <button class="primary" id="submit" disabled>
+      Confirm appointment
+    </button>
+
+    <div class="status" id="status" role="status"></div>
+  </form>
+</section>
+
+</main>
+
+<footer class="footer">
+  © <span id="year"></span> Book a Call with James
+</footer>
+
+</div>
+
 <script>
-const $=s=>document.querySelector(s);let view=new Date();view.setDate(1);let selectedDate=null,selectedSlot=null,booked=[],duration=30;
-$("#year").textContent=new Date().getFullYear();
-const fmtMonth=d=>d.toLocaleDateString("en-US",{month:"long",year:"numeric"});
-function dateKey(d){return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-")}
-function renderCalendar(){ $("#month").textContent=fmtMonth(view);const box=$("#dates");box.innerHTML="";const first=new Date(view.getFullYear(),view.getMonth(),1).getDay();const count=new Date(view.getFullYear(),view.getMonth()+1,0).getDate();for(let i=0;i<first;i++)box.append(document.createElement("span"));for(let n=1;n<=count;n++){const d=new Date(view.getFullYear(),view.getMonth(),n);const b=document.createElement("button");b.className="day"+(selectedDate&&dateKey(d)===dateKey(selectedDate)?" selected":"");b.textContent=n;const today=new Date();today.setHours(0,0,0,0);b.disabled=d<today||d.getDay()===0||d.getDay()===6||d>new Date(Date.now()+30*86400000);b.onclick=()=>chooseDate(d);box.append(b)}}
-async function chooseDate(d){selectedDate=d;selectedSlot=null;$("#picked").textContent="· "+d.toLocaleDateString("en-US",{month:"short",day:"numeric"});renderCalendar();$("#slots").innerHTML="<p class='sub'>Loading times…</p>";$("#submit").disabled=true;try{const r=await fetch("/api/bookings?date="+dateKey(d));const data=await r.json();if(!r.ok)throw Error(data.error);booked=data.booked.map(x=>new Date(x).getTime());duration=data.duration;const options=[];for(let h=9;h<17;h++)for(let m of [0,30]){const local=new Date(d.getFullYear(),d.getMonth(),d.getDate(),h,m);const end=new Date(local.getTime()+duration*60000);if(end.getHours()>17||local<=new Date())continue;const iso=local.toISOString();const taken=booked.some(t=>Math.abs(t-local.getTime())<60000);options.push({iso,label:local.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"}),taken})}$("#slots").innerHTML="";if(!options.length)$("#slots").innerHTML="<p class='sub'>No times available for this date.</p>";for(const o of options){const b=document.createElement("button");b.className="slot";b.textContent=o.label;b.disabled=o.taken;b.onclick=()=>{selectedSlot=o.iso;document.querySelectorAll(".slot").forEach(x=>x.classList.remove("selected"));b.classList.add("selected");$("#submit").disabled=false};$("#slots").append(b)}}catch(e){$("#slots").innerHTML="<p class='sub'>Could not load times. Please try again.</p>"}}
-$("#prev").onclick=()=>{view.setMonth(view.getMonth()-1);renderCalendar()};$("#next").onclick=()=>{view.setMonth(view.getMonth()+1);renderCalendar()};renderCalendar();
-$("#form").onsubmit=async e=>{e.preventDefault();if(!selectedSlot)return;const btn=$("#submit");btn.disabled=true;btn.textContent="Booking…";$("#status").textContent="";try{const r=await fetch("/api/bookings",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:$("#name").value,email:$("#email").value,reason:$("#reason").value,startsAt:selectedSlot})});const data=await r.json();if(!r.ok)throw Error(data.error);$("#form").innerHTML=`<div class="success"><h2>You're booked.</h2><p>Your call with James is confirmed for <b>${data.booking.when}</b>.</p><p>A confirmation email has been sent to ${$("#email").value}.</p></div>`;$("#slots").innerHTML="<p class='sub'>Booking confirmed.</p>"}catch(err){$("#status").textContent=err.message;btn.disabled=false}finally{btn.textContent="Confirm booking"}};
-</script></body></html>
+const $ = selector => document.querySelector(selector);
+
+const API = "/api/booking";
+const TIME_ZONE = "America/New_York";
+
+let view = new Date();
+view.setDate(1);
+
+let selectedDate = null;
+let selectedSlot = null;
+let booked = [];
+let duration = 30;
+let loadingSlots = false;
+
+$("#year").textContent = new Date().getFullYear();
+
+function dateKey(date) {
+  return [
+    date.getFullYear(),
+    String(date.getMonth() + 1).padStart(2, "0"),
+    String(date.getDate()).padStart(2, "0")
+  ].join("-");
+}
+
+function renderCalendar() {
+  $("#month").textContent = view.toLocaleDateString("en-US", {
+    month: "long",
+    year: "numeric"
+  });
+
+  const dates = $("#dates");
+  dates.innerHTML = "";
+
+  const first = new Date(view.getFullYear(), view.getMonth(), 1).getDay();
+  const count = new Date(
+    view.getFullYear(),
+    view.getMonth() + 1,
+    0
+  ).getDate();
+
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+
+  const maxDate = new Date();
+  maxDate.setDate(maxDate.getDate() + 30);
+  maxDate.setHours(23, 59, 59, 999);
+
+  for (let i = 0; i < first; i++) {
+    dates.append(document.createElement("span"));
+  }
+
+  for (let day = 1; day <= count; day++) {
+    const date = new Date(
+      view.getFullYear(),
+      view.getMonth(),
+      day
+    );
+
+    const button = document.createElement("button");
+    button.className = "day";
+    button.textContent = day;
+
+    if (selectedDate && dateKey(selectedDate) === dateKey(date)) {
+      button.classList.add("selected");
+    }
+
+    button.disabled =
+      date < today ||
+      date > maxDate ||
+      date.getDay() === 0 ||
+      date.getDay() === 6;
+
+    button.onclick = () => chooseDate(date);
+
+    dates.append(button);
+  }
+
+  const currentMonth = new Date();
+  currentMonth.setDate(1);
+
+  const lastMonth = new Date(
+    maxDate.getFullYear(),
+    maxDate.getMonth(),
+    1
+  );
+
+  $("#prev").disabled = view <= currentMonth;
+  $("#next").disabled = view >= lastMonth;
+}
+
+function showMessage(message, error = false) {
+  $("#status").textContent = message;
+  $("#status").className = error ? "status error" : "status";
+}
+
+async function chooseDate(date) {
+  selectedDate = date;
+  selectedSlot = null;
+  booked = [];
+
+  $("#picked").textContent = "· " +
+    date.toLocaleDateString("en-US", {
+      month: "short",
+      day: "numeric"
+    });
+
+  $("#submit").disabled = true;
+  $("#slots").innerHTML = '<p class="empty">Loading available times...</p>';
+  showMessage("");
+  renderCalendar();
+
+  loadingSlots = true;
+
+  try {
+    const response = await fetch(
+      `${API}?date=${encodeURIComponent(dateKey(date))}`
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || "Unable to load availability.");
+    }
+
+    booked = (data.booked || []).map(time =>
+      new Date(time).getTime()
+    );
+
+    duration = Number(data.duration) || 30;
+
+    const options = [];
+
+    for (let hour = 9; hour < 17; hour++) {
+      for (const minute of [0, 30]) {
+        const local = new Date(
+          date.getFullYear(),
+          date.getMonth(),
+          date.getDate(),
+          hour,
+          minute
+        );
+
+        const end = new Date(local.getTime() + duration * 60000);
+
+        if (end.getHours() > 17 || local <= new Date()) {
+          continue;
+        }
+
+        const taken = booked.some(time =>
+          Math.abs(time - local.getTime()) < 60000
+        );
+
+        options.push({
+          iso: local.toISOString(),
+          label: local.toLocaleTimeString("en-US", {
+            hour: "numeric",
+            minute: "2-digit"
+          }),
+          taken
+        });
+      }
+    }
+
+    $("#slots").innerHTML = "";
+
+    if (!options.length) {
+      $("#slots").innerHTML =
+        '<p class="empty">No appointments available on this date.</p>';
+      return;
+    }
+
+    for (const option of options) {
+      const button = document.createElement("button");
+      button.className = "slot";
+      button.textContent = option.taken
+        ? option.label + " · Booked"
+        : option.label;
+
+      button.disabled = option.taken;
+
+      button.onclick = () => {
+        selectedSlot = option.iso;
+
+        document.querySelectorAll(".slot").forEach(slot => {
+          slot.classList.remove("selected");
+        });
+
+        button.classList.add("selected");
+        $("#submit").disabled = false;
+        showMessage("Time selected. Complete your details to book.");
+      };
+
+      $("#slots").append(button);
+    }
+
+  } catch (error) {
+    $("#slots").innerHTML =
+      '<p class="empty">Could not load times. Please try again.</p>';
+
+    showMessage(error.message, true);
+  } finally {
+    loadingSlots = false;
+  }
+}
+
+$("#prev").onclick = () => {
+  if ($("#prev").disabled) return;
+
+  view.setMonth(view.getMonth() - 1);
+  renderCalendar();
+};
+
+$("#next").onclick = () => {
+  if ($("#next").disabled) return;
+
+  view.setMonth(view.getMonth() + 1);
+  renderCalendar();
+};
+
+$("#form").onsubmit = async event => {
+  event.preventDefault();
+
+  if (!selectedSlot || loadingSlots) return;
+
+  const button = $("#submit");
+  button.disabled = true;
+  button.textContent = "Booking...";
+  showMessage("");
+
+  try {
+    const response = await fetch(API, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        name: $("#name").value.trim(),
+        email: $("#email").value.trim(),
+        reason: $("#reason").value.trim(),
+        startsAt: selectedSlot
+      })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || "Unable to complete your booking.");
+    }
+
+    const email = $("#email").value.trim();
+
+    $("#form").innerHTML = `
+      <div class="success">
+        <h2>You're booked!</h2>
+        <p>Your call with James is confirmed.</p>
+        <p><strong>${data.booking.when}</strong></p>
+        <p>Duration: ${data.booking.duration} minutes</p>
+        <p>A confirmation email will be sent to ${escapeText(email)}.</p>
+        <p>Thank you for booking!</p>
+      </div>
+    `;
+
+    $("#slots").innerHTML =
+      '<p class="empty">Your appointment has been confirmed.</p>';
+
+  } catch (error) {
+    showMessage(error.message, true);
+    button.disabled = false;
+    button.textContent = "Confirm appointment";
+  }
+};
+
+function escapeText(value) {
+  const element = document.createElement("span");
+  element.textContent = value;
+  return element.innerHTML;
+}
+
+renderCalendar();
+</script>
+</body>
+</html>
