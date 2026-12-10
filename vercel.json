@@ -1,9 +1,4 @@
+
 {
-  "name": "book-a-call-with-james",
-  "version": "1.0.0",
-  "type": "module",
-  "dependencies": {
-    "@neondatabase/serverless": "^1.0.2",
-    "nodemailer": "^7.0.10"
-  }
+  "version": 2
 }
