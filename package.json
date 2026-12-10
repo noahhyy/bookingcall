@@ -1,0 +1,10 @@
+{
+  "name": "book-a-call-with-james",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@neondatabase/serverless": "^1.0.2",
+    "resend": "^6.0.2"
+  }
+}
