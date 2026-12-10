@@ -15,7 +15,7 @@ export default async function handler(req, res) {
           AND (starts_at AT TIME ZONE ${process.env.TIME_ZONE || "America/New_York"})::date = ${date}::date
       `;
       return json(res, 200, {
-        booked: rows.map(r => new Date(r.starts_at).toISOString()),
+        booked: rows.map(r => new Date(r.starts_at).toISOSatring()),
         duration: getDuration(),
         timeZone: process.env.TIME_ZONE || "America/New_York"
       });
