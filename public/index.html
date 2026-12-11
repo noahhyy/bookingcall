@@ -1,4 +1,3 @@
-
 <!doctype html>
 <html lang="en">
 <head>
@@ -7,8 +6,8 @@
 <meta name="theme-color" content="#090a10">
 <title>Book a Call with James</title>
 <style>
-:root {
-  color-scheme: dark;
+:root{
+  color-scheme:dark;
   --bg:#090a10;
   --panel:#11131d;
   --line:#252838;
@@ -25,6 +24,7 @@ body{
   font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,sans-serif;
   min-height:100vh;
 }
+button,input,textarea{font:inherit}
 .wrap{width:min(1080px,calc(100% - 36px));margin:auto}
 .nav{
   height:82px;
@@ -77,7 +77,6 @@ body{
   background:#0b0d15;
   color:var(--text);
   padding:12px;
-  font:inherit;
   outline:none;
 }
 .field input:focus,.field textarea:focus{border-color:var(--accent)}
@@ -141,7 +140,6 @@ body{
   border-color:var(--accent);
   background:#292347;
 }
-.slot:disabled{opacity:.25;cursor:not-allowed}
 .primary{
   width:100%;
   border:0;
@@ -167,12 +165,9 @@ body{
 .success h2{margin-bottom:12px}
 .success p{color:#d0e6d9}
 .footer{text-align:center;color:#686f80;font-size:11px;padding:0 0 28px}
-.timezone{
-  font-size:11px;
-  color:var(--muted);
-  margin-top:8px;
-}
+.timezone{font-size:11px;color:var(--muted);margin-top:8px}
 .loading{color:var(--muted);font-size:12px}
+.availability-note{font-size:11px;color:var(--muted);margin:12px 0 0}
 @media(max-width:700px){
   .booking{grid-template-columns:1fr}
   .hero{padding:48px 0 20px}
@@ -182,78 +177,73 @@ body{
 </head>
 <body>
 <div class="wrap">
+  <header class="nav">
+    <div class="brand">JAMES<span>.</span></div>
+    <a href="/admin">Admin access</a>
+  </header>
 
-<header class="nav">
-  <div class="brand">JAMES<span>.</span></div>
-  <a href="/admin">Admin access</a>
-</header>
+  <section class="hero">
+    <div class="eyebrow">One-on-one conversation</div>
+    <h1>Let's make time<br>to talk.</h1>
+    <p>Choose a time that works for you and book a call with James. Your confirmation will arrive by email.</p>
+  </section>
 
-<section class="hero">
-  <div class="eyebrow">One-on-one conversation</div>
-  <h1>Let's make time<br>to talk.</h1>
-  <p>Choose a time that works for you and book a call with James. Your confirmation will arrive by email.</p>
-</section>
+  <main class="booking">
+    <section class="card">
+      <h2>Choose a date &amp; time</h2>
+      <p class="sub">Calls are 30 minutes · Eastern Time</p>
 
-<main class="booking">
+      <div class="calendar-head">
+        <button class="arrow" id="prev" type="button" aria-label="Previous month">‹</button>
+        <strong id="month"></strong>
+        <button class="arrow" id="next" type="button" aria-label="Next month">›</button>
+      </div>
 
-<section class="card">
-  <h2>Choose a date & time</h2>
-  <p class="sub">Calls are 30 minutes · Eastern Time</p>
+      <div class="days">
+        <span>Sun</span><span>Mon</span><span>Tue</span>
+        <span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
+      </div>
 
-  <div class="calendar-head">
-    <button class="arrow" id="prev" aria-label="Previous month">‹</button>
-    <strong id="month"></strong>
-    <button class="arrow" id="next" aria-label="Next month">›</button>
-  </div>
+      <div class="dates" id="dates"></div>
 
-  <div class="days">
-    <span>Sun</span><span>Mon</span><span>Tue</span>
-    <span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
-  </div>
+      <div style="margin-top:22px;font-size:12px;color:#c5c8d4">
+        Available times <span id="picked" style="color:var(--muted)"></span>
+      </div>
+      <div class="timezone">All times are displayed in Eastern Time.</div>
+      <div class="slots" id="slots">
+        <p class="sub">Select a date to see available times.</p>
+      </div>
+      <p class="availability-note">Unavailable times are automatically hidden. Availability refreshes while this page is open.</p>
+    </section>
 
-  <div class="dates" id="dates"></div>
+    <section class="card">
+      <h2>Your details</h2>
+      <p class="sub">Add your details to confirm the booking.</p>
 
-  <div style="margin-top:22px;font-size:12px;color:#c5c8d4">
-    Available times <span id="picked" style="color:var(--muted)"></span>
-  </div>
+      <form id="form">
+        <div class="field">
+          <label for="name">Full name</label>
+          <input id="name" name="name" autocomplete="name" required minlength="2" maxlength="100" placeholder="Your name">
+        </div>
 
-  <div class="timezone">All times are displayed in Eastern Time.</div>
+        <div class="field">
+          <label for="email">Email address</label>
+          <input id="email" name="email" type="email" autocomplete="email" required maxlength="254" placeholder="you@example.com">
+        </div>
 
-  <div class="slots" id="slots">
-    <p class="sub">Select a date to see available times.</p>
-  </div>
-</section>
+        <div class="field">
+          <label for="reason">What would you like to discuss? <span style="color:var(--muted)">(optional)</span></label>
+          <textarea id="reason" name="reason" maxlength="1000" placeholder="A little context for the call..."></textarea>
+        </div>
 
-<section class="card">
-  <h2>Your details</h2>
-  <p class="sub">Add your details to confirm the booking.</p>
+        <div class="note">By booking, you agree to receive emails about this appointment.</div>
+        <button class="primary" id="submit" type="submit" disabled>Confirm booking</button>
+        <div class="status" id="status" role="status" aria-live="polite"></div>
+      </form>
+    </section>
+  </main>
 
-  <form id="form">
-    <div class="field">
-      <label for="name">Full name</label>
-      <input id="name" name="name" autocomplete="name" required minlength="2" maxlength="100" placeholder="Your name">
-    </div>
-
-    <div class="field">
-      <label for="email">Email address</label>
-      <input id="email" name="email" type="email" autocomplete="email" required placeholder="you@example.com">
-    </div>
-
-    <div class="field">
-      <label for="reason">What would you like to discuss? <span style="color:var(--muted)">(optional)</span></label>
-      <textarea id="reason" name="reason" maxlength="1000" placeholder="A little context for the call..."></textarea>
-    </div>
-
-    <div class="note">By booking, you agree to receive emails about this appointment.</div>
-
-    <button class="primary" id="submit" disabled>Confirm booking</button>
-    <div class="status" id="status" role="status"></div>
-  </form>
-</section>
-
-</main>
-
-<div class="footer">© <span id="year"></span> Book a Call with James</div>
+  <div class="footer">© <span id="year"></span> Book a Call with James</div>
 </div>
 
 <script>
@@ -263,9 +253,9 @@ const TIME_ZONE = "America/New_York";
 let view;
 let selectedDate = null;
 let selectedSlot = null;
-let booked = [];
 let duration = 30;
 let requestNumber = 0;
+let bookingInProgress = false;
 
 const dateFormatter = new Intl.DateTimeFormat("en-US", {
   timeZone: TIME_ZONE,
@@ -276,7 +266,7 @@ const dateFormatter = new Intl.DateTimeFormat("en-US", {
 
 function easternToday() {
   const parts = Object.fromEntries(
-    dateFormatter.formatToParts(new Date()).map(p => [p.type,p.value])
+    dateFormatter.formatToParts(new Date()).map(part => [part.type, part.value])
   );
   return `${parts.year}-${parts.month}-${parts.day}`;
 }
@@ -284,8 +274,8 @@ function easternToday() {
 function dateKey(date) {
   return [
     date.getUTCFullYear(),
-    String(date.getUTCMonth()+1).padStart(2,"0"),
-    String(date.getUTCDate()).padStart(2,"0")
+    String(date.getUTCMonth() + 1).padStart(2, "0"),
+    String(date.getUTCDate()).padStart(2, "0")
   ].join("-");
 }
 
@@ -295,312 +285,303 @@ function dateFromKey(key) {
 
 function addDays(key, amount) {
   const date = dateFromKey(key);
-  date.setUTCDate(date.getUTCDate()+amount);
+  date.setUTCDate(date.getUTCDate() + amount);
   return dateKey(date);
 }
 
 function zonedDateTimeToISO(key, hour, minute) {
-  const [year,month,day] = key.split("-").map(Number);
-
-  const target = Date.UTC(year,month-1,day,hour,minute);
+  const [year, month, day] = key.split("-").map(Number);
+  const target = Date.UTC(year, month - 1, day, hour, minute);
   let timestamp = target;
 
   const formatter = new Intl.DateTimeFormat("en-US", {
-    timeZone:TIME_ZONE,
-    year:"numeric",
-    month:"2-digit",
-    day:"2-digit",
-    hour:"2-digit",
-    minute:"2-digit",
-    second:"2-digit",
-    hourCycle:"h23"
+    timeZone: TIME_ZONE,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hourCycle: "h23"
   });
 
-  for(let i=0;i<3;i++) {
+  for (let i = 0; i < 3; i++) {
     const parts = Object.fromEntries(
-      formatter.formatToParts(new Date(timestamp)).map(p=>[p.type,p.value])
+      formatter.formatToParts(new Date(timestamp)).map(part => [part.type, part.value])
     );
 
     const represented = Date.UTC(
       Number(parts.year),
-      Number(parts.month)-1,
+      Number(parts.month) - 1,
       Number(parts.day),
       Number(parts.hour),
       Number(parts.minute),
       Number(parts.second)
     );
 
-    const difference = represented-target;
-
-    if(difference===0) break;
+    const difference = represented - target;
+    if (difference === 0) break;
     timestamp -= difference;
   }
 
   return new Date(timestamp).toISOString();
 }
 
-function formatTime(hour,minute) {
-  return new Date(Date.UTC(2020,0,1,hour,minute))
-    .toLocaleTimeString("en-US",{
-      timeZone:"UTC",
-      hour:"numeric",
-      minute:"2-digit"
-    });
+function formatTime(hour, minute) {
+  return new Date(Date.UTC(2020, 0, 1, hour, minute)).toLocaleTimeString("en-US", {
+    timeZone: "UTC",
+    hour: "numeric",
+    minute: "2-digit"
+  });
 }
 
-function setStatus(message,type="") {
-  const element=$("#status");
-  element.textContent=message;
-  element.className="status "+type;
+function escapeText(value) {
+  return String(value).replace(/[&<>"']/g, character => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[character]);
 }
 
-$("#year").textContent=new Date().getFullYear();
-
-const todayKey=easternToday();
-const maximumDate=addDays(todayKey,30);
-view=dateFromKey(todayKey);
-view.setUTCDate(1);
+function setStatus(message, type = "") {
+  const element = $("#status");
+  element.textContent = message;
+  element.className = "status " + type;
+}
 
 function renderCalendar() {
-  $("#month").textContent=view.toLocaleDateString("en-US",{
-    month:"long",
-    year:"numeric",
-    timeZone:"UTC"
+  const todayKey = easternToday();
+  const maximumDate = addDays(todayKey, 30);
+
+  $("#month").textContent = view.toLocaleDateString("en-US", {
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC"
   });
 
-  const box=$("#dates");
-  box.innerHTML="";
+  const box = $("#dates");
+  box.innerHTML = "";
 
-  const year=view.getUTCFullYear();
-  const month=view.getUTCMonth();
-  const first=new Date(Date.UTC(year,month,1)).getUTCDay();
-  const count=new Date(Date.UTC(year,month+1,0)).getUTCDate();
+  const year = view.getUTCFullYear();
+  const month = view.getUTCMonth();
+  const first = new Date(Date.UTC(year, month, 1)).getUTCDay();
+  const count = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
 
-  for(let i=0;i<first;i++) {
+  for (let i = 0; i < first; i++) {
     box.append(document.createElement("span"));
   }
 
-  for(let n=1;n<=count;n++) {
-    const date=new Date(Date.UTC(year,month,n));
-    const key=dateKey(date);
-    const weekday=date.getUTCDay();
+  for (let number = 1; number <= count; number++) {
+    const date = new Date(Date.UTC(year, month, number));
+    const key = dateKey(date);
+    const weekday = date.getUTCDay();
 
-    const button=document.createElement("button");
-    button.className="day";
-    button.textContent=n;
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "day";
+    button.textContent = number;
 
-    if(selectedDate===key) {
-      button.classList.add("selected");
-    }
+    if (selectedDate === key) button.classList.add("selected");
 
-    button.disabled=
-      key<todayKey ||
-      key>maximumDate ||
-      weekday===0 ||
-      weekday===6;
+    button.disabled =
+      key < todayKey ||
+      key > maximumDate ||
+      weekday === 0 ||
+      weekday === 6;
 
-    button.onclick=()=>chooseDate(key);
+    button.onclick = () => loadAvailability(key);
     box.append(button);
   }
 
-  const previousMonth=new Date(Date.UTC(year,month-1,1));
-  const currentMonth=new Date(Date.UTC(
-    Number(todayKey.slice(0,4)),
-    Number(todayKey.slice(5,7))-1,
+  const previousMonth = new Date(Date.UTC(year, month - 1, 1));
+  const currentMonth = new Date(Date.UTC(
+    Number(todayKey.slice(0, 4)),
+    Number(todayKey.slice(5, 7)) - 1,
     1
   ));
 
-  $("#prev").disabled=previousMonth<currentMonth;
+  $("#prev").disabled = previousMonth < currentMonth;
 
-  const lastMonth=new Date(Date.UTC(
-    Number(maximumDate.slice(0,4)),
-    Number(maximumDate.slice(5,7))-1,
+  const lastMonth = new Date(Date.UTC(
+    Number(maximumDate.slice(0, 4)),
+    Number(maximumDate.slice(5, 7)) - 1,
     1
   ));
 
-  $("#next").disabled=view>=lastMonth;
+  $("#next").disabled = view >= lastMonth;
 }
 
-function showLoading() {
-  $("#slots").innerHTML="<p class='loading'>Loading available times...</p>";
-}
+async function loadAvailability(key, keepSelection = false) {
+  if (bookingInProgress) return;
 
-async function chooseDate(key) {
-  selectedDate=key;
-  selectedSlot=null;
+  const previousSelection = keepSelection ? selectedSlot : null;
+  selectedDate = key;
 
-  const currentRequest=++requestNumber;
+  if (!keepSelection) selectedSlot = null;
 
-  $("#picked").textContent="· "+dateFromKey(key).toLocaleDateString("en-US",{
-    month:"short",
-    day:"numeric",
-    timeZone:"UTC"
+  const currentRequest = ++requestNumber;
+
+  $("#picked").textContent = "· " + dateFromKey(key).toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    timeZone: "UTC"
   });
 
   renderCalendar();
-  showLoading();
-  $("#submit").disabled=true;
-  setStatus("");
+  $("#slots").innerHTML = "<p class='loading'>Loading available times...</p>";
+  $("#submit").disabled = true;
+  if (!keepSelection) setStatus("");
 
   try {
-    const response=await fetch(
-      "/api/booking?date="+encodeURIComponent(key),
-      {cache:"no-store"}
+    const response = await fetch(
+      "/api/booking?date=" + encodeURIComponent(key),
+      { cache: "no-store" }
     );
 
-    const data=await response.json();
+    const data = await response.json();
 
-    if(!response.ok) {
-      throw new Error(data.error||"Could not load available times.");
+    if (!response.ok) {
+      throw new Error(data.error || "Could not load available times.");
     }
 
-    if(currentRequest!==requestNumber) return;
+    if (currentRequest !== requestNumber) return;
 
-    booked=(data.booked||[]).map(value=>new Date(value).getTime());
-    duration=Number(data.duration)||30;
+    const booked = (data.booked || []).map(value => new Date(value).getTime());
+    duration = Number(data.duration) || 30;
 
-    const now=Date.now();
-    const options=[];
+    const now = Date.now();
+    const options = [];
 
-    for(let total=9*60;total+duration<=17*60;total+=30) {
-      const hour=Math.floor(total/60);
-      const minute=total%60;
+    for (let total = 9 * 60; total + duration <= 17 * 60; total += 30) {
+      const hour = Math.floor(total / 60);
+      const minute = total % 60;
+      const iso = zonedDateTimeToISO(key, hour, minute);
+      const start = new Date(iso).getTime();
+      const end = start + duration * 60000;
 
-      const iso=zonedDateTimeToISO(key,hour,minute);
-      const start=new Date(iso).getTime();
-      const end=start+duration*60000;
+      if (start <= now) continue;
 
-      if(start<=now) continue;
-
-      const taken=booked.some(bookedStart=>{
-        const bookedEnd=bookedStart+duration*60000;
-        return start<bookedEnd && end>bookedStart;
+      const taken = booked.some(bookedStart => {
+        const bookedEnd = bookedStart + duration * 60000;
+        return start < bookedEnd && end > bookedStart;
       });
+
+      if (taken) continue;
 
       options.push({
         iso,
-        label:formatTime(hour,minute),
-        taken
+        label: formatTime(hour, minute)
       });
     }
 
-    if(currentRequest!==requestNumber) return;
+    if (currentRequest !== requestNumber) return;
 
-    $("#slots").innerHTML="";
+    $("#slots").innerHTML = "";
 
-    if(!options.length) {
-      $("#slots").innerHTML="<p class='sub'>No future times available for this date.</p>";
+    if (!options.length) {
+      selectedSlot = null;
+      $("#slots").innerHTML = "<p class='sub'>No available times left for this date.</p>";
+      if (previousSelection) setStatus("That time has just been booked. Please choose another time.", "error");
       return;
     }
 
-    let availableCount=0;
+    const selectionStillAvailable = options.some(option => option.iso === previousSelection);
+    selectedSlot = selectionStillAvailable ? previousSelection : null;
 
-    for(const option of options) {
-      const button=document.createElement("button");
-      button.type="button";
-      button.className="slot";
-      button.textContent=option.taken
-        ? option.label+" · Booked"
-        : option.label;
+    for (const option of options) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "slot";
+      button.textContent = option.label;
 
-      button.disabled=option.taken;
+      if (option.iso === selectedSlot) button.classList.add("selected");
 
-      if(!option.taken) {
-        availableCount++;
+      button.onclick = () => {
+        selectedSlot = option.iso;
 
-        button.onclick=()=>{
-          selectedSlot=option.iso;
+        document.querySelectorAll(".slot").forEach(element => {
+          element.classList.remove("selected");
+        });
 
-          document.querySelectorAll(".slot").forEach(element=>{
-            element.classList.remove("selected");
-          });
-
-          button.classList.add("selected");
-          $("#submit").disabled=false;
-          setStatus("");
-        };
-      }
+        button.classList.add("selected");
+        $("#submit").disabled = false;
+        setStatus("");
+      };
 
       $("#slots").append(button);
     }
 
-    if(availableCount===0) {
-      const message=document.createElement("p");
-      message.className="sub";
-      message.textContent="All times are booked for this date.";
-      $("#slots").prepend(message);
+    $("#submit").disabled = !selectedSlot;
+
+    if (previousSelection && !selectionStillAvailable) {
+      setStatus("That time has just been booked. Please choose another time.", "error");
     }
+  } catch (error) {
+    if (currentRequest !== requestNumber) return;
 
-  } catch(error) {
-    if(currentRequest!==requestNumber) return;
-
-    $("#slots").innerHTML=
-      "<p class='sub'>"+escapeText(error.message)+"</p>";
-
-    setStatus("Unable to load times. Please try again.","error");
+    $("#slots").innerHTML = "<p class='sub'>" + escapeText(error.message) + "</p>";
+    $("#submit").disabled = true;
+    setStatus("Unable to load times. Please try again.", "error");
   }
 }
 
-function escapeText(value) {
-  return String(value).replace(/[&<>"']/g,char=>({
-    "&":"&amp;",
-    "<":"&lt;",
-    ">":"&gt;",
-    '"':"&quot;",
-    "'":"&#39;"
-  })[char]);
-}
+$("#year").textContent = new Date().getFullYear();
 
-$("#prev").onclick=()=>{
-  if($("#prev").disabled) return;
+const todayKey = easternToday();
+view = dateFromKey(todayKey);
+view.setUTCDate(1);
 
-  view.setUTCMonth(view.getUTCMonth()-1);
+$("#prev").onclick = () => {
+  if ($("#prev").disabled) return;
+  view.setUTCMonth(view.getUTCMonth() - 1);
   renderCalendar();
 };
 
-$("#next").onclick=()=>{
-  if($("#next").disabled) return;
-
-  view.setUTCMonth(view.getUTCMonth()+1);
+$("#next").onclick = () => {
+  if ($("#next").disabled) return;
+  view.setUTCMonth(view.getUTCMonth() + 1);
   renderCalendar();
 };
 
-$("#form").onsubmit=async event=>{
+$("#form").onsubmit = async event => {
   event.preventDefault();
 
-  if(!selectedSlot) {
-    setStatus("Please select an available time.","error");
+  if (!selectedSlot || bookingInProgress) {
+    setStatus("Please select an available time.", "error");
     return;
   }
 
-  const button=$("#submit");
-  button.disabled=true;
-  button.textContent="Booking...";
+  const button = $("#submit");
+  bookingInProgress = true;
+  button.disabled = true;
+  button.textContent = "Booking...";
   setStatus("");
 
   try {
-    const response=await fetch("/api/booking",{
-      method:"POST",
-      headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({
-        name:$("#name").value,
-        email:$("#email").value,
-        reason:$("#reason").value,
-        startsAt:selectedSlot
+    const response = await fetch("/api/booking", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        name: $("#name").value,
+        email: $("#email").value,
+        reason: $("#reason").value,
+        startsAt: selectedSlot
       })
     });
 
-    const data=await response.json();
+    const data = await response.json();
 
-    if(!response.ok) {
-      throw new Error(data.error||"Could not complete your booking.");
+    if (!response.ok) {
+      throw new Error(data.error || "Could not complete your booking.");
     }
 
-    const emailMessage=data.emailSent===false
+    const emailMessage = data.emailSent === false
       ? "<p style='color:#ffd18a'>Your booking is saved, but a confirmation email could not be sent. Please contact James if you need confirmation.</p>"
-      : "<p>A confirmation email has been sent to "+escapeText($("#email").value)+".</p>";
+      : "<p>A confirmation email has been sent to " + escapeText($("#email").value) + ".</p>";
 
-    $("#form").innerHTML=`
+    $("#form").innerHTML = `
       <div class="success">
         <h2>You're booked.</h2>
         <p>Your call with James is confirmed for <b>${escapeText(data.booking.when)}</b>.</p>
@@ -608,22 +589,42 @@ $("#form").onsubmit=async event=>{
       </div>
     `;
 
-    $("#slots").innerHTML="<p class='sub'>Booking confirmed.</p>";
+    $("#slots").innerHTML = "<p class='sub'>Booking confirmed.</p>";
+    selectedSlot = null;
+  } catch (error) {
+    setStatus(error.message, "error");
+    bookingInProgress = false;
+    button.disabled = false;
+    button.textContent = "Confirm booking";
 
-  } catch(error) {
-    setStatus(error.message,"error");
-    button.disabled=false;
-    button.textContent="Confirm booking";
-
-    if(error.message.toLowerCase().includes("booked") ||
-       error.message.toLowerCase().includes("unavailable")) {
-      if(selectedDate) chooseDate(selectedDate);
+    if (
+      error.message.toLowerCase().includes("booked") ||
+      error.message.toLowerCase().includes("unavailable")
+    ) {
+      if (selectedDate) await loadAvailability(selectedDate);
     }
-
   }
 };
 
 renderCalendar();
+
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden && selectedDate && !bookingInProgress) {
+    loadAvailability(selectedDate, true);
+  }
+});
+
+window.addEventListener("focus", () => {
+  if (selectedDate && !bookingInProgress) {
+    loadAvailability(selectedDate, true);
+  }
+});
+
+setInterval(() => {
+  if (!document.hidden && selectedDate && !bookingInProgress) {
+    loadAvailability(selectedDate, true);
+  }
+}, 20000);
 </script>
 </body>
 </html>
