@@ -1,21 +1,579 @@
-<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090a10"><title>Manage your call · James</title>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#080910">
+<title>Manage your call | James</title>
 <style>
-:root{color-scheme:dark;--bg:#090a10;--panel:#12141e;--line:#272a3a;--muted:#969bad;--text:#f4f5fb;--accent:#9b8cff}*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -20%,#28204c,transparent 48%),var(--bg);color:var(--text);font:15px/1.5 Inter,system-ui,sans-serif}.wrap{width:min(560px,calc(100% - 32px));margin:10vh auto}.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:28px}.muted{color:var(--muted)}h1{font-size:25px;margin:0 0 8px}.details{background:#0c0e16;border:1px solid var(--line);border-radius:12px;padding:16px;margin:22px 0}.actions{display:flex;gap:10px;flex-wrap:wrap}.btn{border:0;border-radius:9px;padding:12px 16px;background:#8978f3;color:white;font-weight:700;cursor:pointer}.btn.secondary{background:#282b3b}.btn.danger{background:#632e3b}.btn:disabled{opacity:.5}.field{display:grid;gap:7px;margin:16px 0}.field label{font-size:12px;color:#c4c7d3}.field input{padding:12px;border-radius:9px;background:#090b13;border:1px solid var(--line);color:white;font:inherit;width:100%}.error{color:#ff9da9;font-size:13px;min-height:20px}.success{color:#9ce1b9}.hidden{display:none}.foot{font-size:11px;color:var(--muted);margin-top:20px}
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap');
 
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
-:root{--bg:#080910;--panel:#111320;--line:#292c42;--muted:#999db3;--text:#f7f7fc;--accent:#a99aff}
-body{font-family:'DM Sans',sans-serif;background:radial-gradient(ellipse 600px 380px at 50% -160px,#51418e55,transparent 72%),#080910}.wrap{width:min(590px,calc(100% - 30px));margin:9vh auto}.panel{position:relative;overflow:hidden;background:linear-gradient(145deg,#171928ed,#10121df2);border:1px solid #ffffff18;border-radius:22px;padding:32px;box-shadow:0 28px 90px #0006}.panel:before{content:'';position:absolute;inset:0 0 auto;height:1px;background:linear-gradient(90deg,transparent,#b6aaff77,transparent)}h1{font-family:Manrope,sans-serif;font-size:29px;letter-spacing:-1.1px}.panel>.muted:first-child{letter-spacing:1.8px!important;color:#b9adff!important}.details{background:#0b0d17;border:1px solid #30334a;border-radius:14px;padding:19px;margin:23px 0}.details b{font-family:Manrope,sans-serif;font-size:15px}.details p{font-size:14px;margin:9px 0}.btn{border-radius:11px;padding:12px 17px;background:linear-gradient(110deg,#a99aff,#7967eb);transition:.18s}.btn:hover:not(:disabled){filter:brightness(1.1);transform:translateY(-1px)}.btn.secondary{background:#292d42;border:1px solid #3b4059}.btn.danger{background:#6e3545}.field input{border:1px solid #30334a;border-radius:11px;background:#0b0d17;padding:13px 14px}.field input:focus{outline:none;border-color:#a99aff;box-shadow:0 0 0 3px #a99aff1b}.foot{border-top:1px solid #ffffff10;padding-top:16px;line-height:1.7}.error{margin-top:12px}.success{color:#9ce1b9}
-@media(max-width:600px){.wrap{margin:6vh auto}.panel{padding:23px;border-radius:18px}.actions{display:grid;grid-template-columns:1fr}.btn{width:100%}}
+:root {
+  color-scheme: dark;
+  --bg: #080910;
+  --panel: #111320;
+  --line: #292c42;
+  --muted: #999db3;
+  --text: #f7f7fc;
+  --accent: #a99aff;
+}
 
-</style></head><body><main class="wrap"><section class="panel"><div class="muted" style="font-size:11px;letter-spacing:1.5px;text-transform:uppercase">Book a Call with James</div><h1>Manage your booking</h1><p class="muted">View your appointment, cancel it, or choose a new time.</p><div id="content"><p class="muted">Loading your booking…</p></div><div class="error" id="error"></div><div class="foot">This private link is unique to your booking. Keep it secure.</div></section></main><script>
-const $=s=>document.querySelector(s),token=new URLSearchParams(location.search).get("token");let booking;
-async function api(method="GET",body){const r=await fetch("/api/manage?token="+encodeURIComponent(token||""),{method,headers:{"Content-Type":"application/json"},body:body?JSON.stringify(body):undefined});const d=await r.json();if(!r.ok)throw Error(d.error||"Request failed");return d}
-function fmt(v){return new Date(v).toLocaleString("en-US",{dateStyle:"full",timeStyle:"short",timeZone:"America/New_York"})}
-function easternIso(value){const [day,time]=value.split("T"),[y,m,d]=day.split("-").map(Number),[h,min]=time.split(":").map(Number);const target=Date.UTC(y,m-1,d,h,min);let guess=target;for(let i=0;i<4;i++){const parts=new Intl.DateTimeFormat("en-US",{timeZone:"America/New_York",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date(guess));const v=Object.fromEntries(parts.map(x=>[x.type,x.value]));const represented=Date.UTC(Number(v.year),Number(v.month)-1,Number(v.day),Number(v.hour),Number(v.minute));const delta=target-represented;guess+=delta;if(!delta)break}const result=new Date(guess);const check=new Intl.DateTimeFormat("en-CA",{timeZone:"America/New_York",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).format(result);if(!check.includes(day)||!check.includes(time))throw Error("That time does not exist in Eastern Time. Choose another time.");return result.toISOString()}
-function render(){const b=booking;const root=$("#content");if(b.status!=="confirmed"){root.innerHTML='<div class="details"><b>This booking is '+b.status+'.</b><p class="muted">There are no more changes available through this link.</p></div>';return}root.innerHTML='';const details=document.createElement("div");details.className="details";details.innerHTML='<b>'+esc(b.name)+'</b><p>'+esc(fmt(b.starts_at))+'</p><span class="muted">'+Number(b.duration_minutes)+' minutes · Eastern Time</span>';root.append(details);const actions=document.createElement("div");actions.className="actions";const res=document.createElement("button");res.className="btn";res.textContent="Reschedule call";res.onclick=showReschedule;const cancel=document.createElement("button");cancel.className="btn danger";cancel.textContent="Cancel booking";cancel.onclick=cancelBooking;actions.append(res,cancel);root.append(actions)}
-function esc(v){return String(v||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-function showReschedule(){const root=$("#content");root.innerHTML='<div class="field"><label for="newTime">Choose a new date and time (Eastern Time)</label><input id="newTime" type="datetime-local" step="1800"></div><div class="actions"><button class="btn" id="save">Save new time</button><button class="btn secondary" id="back">Back</button></div>';$("#back").onclick=render;$("#save").onclick=async()=>{const value=$("#newTime").value;if(!value){$("#error").textContent="Choose a date and time.";return}const btn=$("#save");btn.disabled=true;try{const d=await api("POST",{action:"reschedule",startsAt:easternIso(value)});$("#error").className="success";$("#error").textContent=d.message;booking.starts_at=d.startsAt||easternIso(value);render()}catch(e){$("#error").className="error";$("#error").textContent=e.message;btn.disabled=false}}}
-async function cancelBooking(){if(!confirm("Are you sure you want to cancel this call?"))return;try{const d=await api("POST",{action:"cancel"});booking.status="cancelled";$("#error").className="success";$("#error").textContent=d.message;render()}catch(e){$("#error").textContent=e.message}}
-(async()=>{try{if(!token)throw Error("This management link is missing its secure token.");booking=(await api()).booking;render()}catch(e){$("#content").textContent=e.message}})();
-</script></body></html>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  padding: 30px 15px;
+  background: radial-gradient(ellipse 600px 380px at 50% -160px,#51418e55,transparent 72%),var(--bg);
+  color: var(--text);
+  font: 15px/1.6 'DM Sans',sans-serif;
+}
+
+.wrap {
+  width: min(590px,100%);
+  margin: 7vh auto;
+}
+
+.panel {
+  background: linear-gradient(145deg,#171928ed,#10121df2);
+  border: 1px solid #ffffff18;
+  border-radius: 22px;
+  padding: 32px;
+  box-shadow: 0 28px 90px #0006;
+}
+
+.brand {
+  color: #b9adff;
+  font-size: 11px;
+  letter-spacing: 1.8px;
+  text-transform: uppercase;
+  font-weight: 700;
+}
+
+h1 {
+  font: 800 29px Manrope,sans-serif;
+  letter-spacing: -1px;
+  margin: 12px 0 6px;
+}
+
+.muted { color: var(--muted); }
+
+.details {
+  background: #0b0d17;
+  border: 1px solid #30334a;
+  border-radius: 14px;
+  padding: 19px;
+  margin: 23px 0;
+}
+
+.details b {
+  font: 700 16px Manrope,sans-serif;
+}
+
+.details p { margin: 9px 0; }
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+button {
+  border: 0;
+  border-radius: 11px;
+  padding: 13px 17px;
+  background: linear-gradient(110deg,#a99aff,#7967eb);
+  color: white;
+  font: 700 14px 'DM Sans',sans-serif;
+  cursor: pointer;
+  transition: .18s;
+}
+
+button:hover:not(:disabled) {
+  filter: brightness(1.1);
+  transform: translateY(-1px);
+}
+
+button:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+button.secondary {
+  background: #292d42;
+  border: 1px solid #3b4059;
+}
+
+button.danger { background: #6e3545; }
+
+.field {
+  display: grid;
+  gap: 8px;
+  margin: 18px 0;
+}
+
+.field label {
+  font-size: 13px;
+  color: #c4c7d3;
+}
+
+input, select {
+  width: 100%;
+  padding: 13px 14px;
+  background: #0b0d17;
+  border: 1px solid #30334a;
+  border-radius: 11px;
+  color: white;
+  font: inherit;
+}
+
+input:focus, select:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px #a99aff1b;
+}
+
+.message {
+  min-height: 22px;
+  margin-top: 14px;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.error { color: #ff9da9; }
+.success { color: #9ce1b9; }
+
+.hidden { display: none !important; }
+
+.foot {
+  border-top: 1px solid #ffffff10;
+  padding-top: 16px;
+  margin-top: 24px;
+  font-size: 11px;
+  color: var(--muted);
+  line-height: 1.7;
+}
+
+.status {
+  display: inline-block;
+  border: 1px solid #426c55;
+  background: #173323;
+  color: #9ce1b9;
+  border-radius: 20px;
+  padding: 4px 10px;
+  font-size: 11px;
+  margin-top: 12px;
+}
+
+@media(max-width:600px) {
+  .wrap { margin: 3vh auto; }
+  .panel { padding: 23px; }
+  .actions { display: grid; grid-template-columns: 1fr; }
+  button { width: 100%; }
+}
+</style>
+</head>
+<body>
+<main class="wrap">
+<section class="panel">
+  <div class="brand">Book a Call with James</div>
+  <h1>Manage your booking</h1>
+  <p class="muted">View your appointment, cancel it, or choose a new time.</p>
+
+  <div id="content">
+    <p class="muted">Loading your booking...</p>
+  </div>
+
+  <div id="message" class="message"></div>
+
+  <div class="foot">
+    This private link is unique to your booking. Keep it secure.
+    <br>
+    Need help? Contact the organizer.
+  </div>
+</section>
+</main>
+
+<script>
+const $ = selector => document.querySelector(selector);
+
+const token = new URLSearchParams(location.search).get("token");
+
+let booking = null;
+let selectedDate = "";
+let availableTimes = [];
+let loading = false;
+
+const API = "/api/manage";
+const AVAILABILITY_API = "/api/booking";
+
+function message(text, type = "error") {
+  const el = $("#message");
+  el.textContent = text;
+  el.className = "message " + type;
+}
+
+function clearMessage() {
+  message("");
+}
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[char]);
+}
+
+function formatDate(value) {
+  return new Intl.DateTimeFormat("en-US", {
+    dateStyle: "full",
+    timeStyle: "short",
+    timeZone: "America/New_York"
+  }).format(new Date(value));
+}
+
+async function request(url, options = {}) {
+  const response = await fetch(url, {
+    ...options,
+    headers: {
+      "Content-Type": "application/json",
+      ...options.headers
+    }
+  });
+
+  const data = await response.json().catch(() => ({}));
+
+  if (!response.ok) {
+    throw new Error(data.error || "Something went wrong.");
+  }
+
+  return data;
+}
+
+async function manage(action, extra = {}) {
+  return request(API + "?token=" + encodeURIComponent(token), {
+    method: "POST",
+    body: JSON.stringify({ action, ...extra })
+  });
+}
+
+function render() {
+  const root = $("#content");
+
+  if (!booking) return;
+
+  if (booking.status !== "confirmed") {
+    root.innerHTML = `
+      <div class="details">
+        <b>This booking is ${escapeHTML(booking.status)}.</b>
+        <p class="muted">This appointment is no longer active. No further changes can be made.</p>
+      </div>`;
+    return;
+  }
+
+  root.innerHTML = `
+    <div class="details">
+      <b>${escapeHTML(booking.name)}</b>
+      <p>${escapeHTML(formatDate(booking.starts_at))}</p>
+      <span class="muted">${Number(booking.duration_minutes)} minutes · Eastern Time</span>
+      <div><span class="status">Confirmed</span></div>
+    </div>
+
+    <div class="actions">
+      <button id="reschedule">Reschedule call</button>
+      <button id="cancel" class="danger">Cancel booking</button>
+    </div>
+  `;
+
+  $("#reschedule").onclick = showReschedule;
+  $("#cancel").onclick = cancelBooking;
+}
+
+function localDateString(date) {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "America/New_York",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit"
+  }).formatToParts(date);
+
+  const p = Object.fromEntries(parts.map(x => [x.type, x.value]));
+  return `${p.year}-${p.month}-${p.day}`;
+}
+
+function localTimeToISO(date, time) {
+  const [year, month, day] = date.split("-").map(Number);
+  const [hour, minute] = time.split(":").map(Number);
+
+  const target = Date.UTC(year, month - 1, day, hour, minute);
+  let guess = target;
+
+  for (let i = 0; i < 5; i++) {
+    const parts = new Intl.DateTimeFormat("en-US", {
+      timeZone: "America/New_York",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+      hourCycle: "h23"
+    }).formatToParts(new Date(guess));
+
+    const p = Object.fromEntries(parts.map(x => [x.type, x.value]));
+
+    const represented = Date.UTC(
+      Number(p.year),
+      Number(p.month) - 1,
+      Number(p.day),
+      Number(p.hour),
+      Number(p.minute)
+    );
+
+    const difference = target - represented;
+    guess += difference;
+
+    if (difference === 0) break;
+  }
+
+  const result = new Date(guess);
+
+  const check = new Intl.DateTimeFormat("en-US", {
+    timeZone: "America/New_York",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23"
+  }).formatToParts(result);
+
+  const p = Object.fromEntries(check.map(x => [x.type, x.value]));
+
+  if (
+    Number(p.year) !== year ||
+    Number(p.month) !== month ||
+    Number(p.day) !== day ||
+    Number(p.hour) !== hour ||
+    Number(p.minute) !== minute
+  ) {
+    throw new Error("That time is invalid in Eastern Time. Choose another time.");
+  }
+
+  return result.toISOString();
+}
+
+function showReschedule() {
+  clearMessage();
+
+  const root = $("#content");
+
+  const today = localDateString(new Date());
+  const current = new Date(booking.starts_at);
+  const currentDate = localDateString(current);
+
+  root.innerHTML = `
+    <div class="details">
+      <b>Choose a new appointment</b>
+      <p class="muted">Select a date to see available times. All times are Eastern Time.</p>
+    </div>
+
+    <div class="field">
+      <label for="newDate">New appointment date</label>
+      <input type="date" id="newDate" min="${today}" value="${currentDate}">
+    </div>
+
+    <div class="field">
+      <label for="newTime">Available times</label>
+      <select id="newTime" disabled>
+        <option value="">Choose a date first</option>
+      </select>
+    </div>
+
+    <div class="actions">
+      <button id="save" disabled>Confirm new time</button>
+      <button class="secondary" id="back">Back</button>
+    </div>
+  `;
+
+  $("#back").onclick = render;
+  $("#newDate").onchange = loadTimes;
+  $("#save").onclick = saveReschedule;
+
+  loadTimes();
+}
+
+async function loadTimes() {
+  const date = $("#newDate").value;
+  const select = $("#newTime");
+  const save = $("#save");
+
+  selectedDate = date;
+  select.disabled = true;
+  save.disabled = true;
+  select.innerHTML = '<option value="">Loading available times...</option>';
+
+  if (!date) return;
+
+  try {
+    const data = await request(AVAILABILITY_API + "?date=" + encodeURIComponent(date));
+    const booked = new Set(
+      (data.booked || []).map(value => new Date(value).getTime())
+    );
+
+    const duration = Number(data.duration || booking.duration_minutes || 30);
+    const now = Date.now();
+
+    const slots = [];
+    const [year, month, day] = date.split("-").map(Number);
+
+    const weekday = new Date(year, month - 1, day).getDay();
+
+    if (weekday === 0 || weekday === 6) {
+      select.innerHTML = '<option value="">No weekend appointments available</option>';
+      return;
+    }
+
+    for (let minutes = 9 * 60; minutes + duration <= 17 * 60; minutes += 30) {
+      const hour = Math.floor(minutes / 60);
+      const minute = minutes % 60;
+      const time = `${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")}`;
+
+      let iso;
+
+      try {
+        iso = localTimeToISO(date, time);
+      } catch {
+        continue;
+      }
+
+      const timestamp = new Date(iso).getTime();
+      const ends = timestamp + duration * 60000;
+
+      const overlaps = (data.booked || []).some(value => {
+        const start = new Date(value).getTime();
+        const end = start + duration * 60000;
+        return timestamp < end && ends > start;
+      });
+
+      const sameCurrentBooking = timestamp === new Date(booking.starts_at).getTime();
+
+      if (timestamp <= now || overlaps && !sameCurrentBooking) continue;
+
+      slots.push({ time, iso });
+    }
+
+    availableTimes = slots;
+
+    if (!slots.length) {
+      select.innerHTML = '<option value="">No available times on this date</option>';
+      return;
+    }
+
+    select.innerHTML =
+      '<option value="">Select an available time</option>' +
+      slots.map(slot => `
+        <option value="${slot.iso}">${new Intl.DateTimeFormat("en-US", {
+          hour: "numeric",
+          minute: "2-digit",
+          timeZone: "America/New_York"
+        }).format(new Date(slot.iso))}</option>
+      `).join("");
+
+    select.disabled = false;
+    save.disabled = false;
+
+  } catch (error) {
+    select.innerHTML = '<option value="">Unable to load available times</option>';
+    message(error.message);
+  }
+}
+
+async function saveReschedule() {
+  const value = $("#newTime").value;
+
+  if (!value) {
+    message("Choose an available time first.");
+    return;
+  }
+
+  const button = $("#save");
+  button.disabled = true;
+  button.textContent = "Saving...";
+
+  try {
+    const result = await manage("reschedule", { startsAt: value });
+
+    booking.starts_at = result.startsAt || value;
+
+    message(
+      result.message || "Your appointment has been rescheduled.",
+      "success"
+    );
+
+    render();
+  } catch (error) {
+    message(error.message);
+    button.disabled = false;
+    button.textContent = "Confirm new time";
+  }
+}
+
+async function cancelBooking() {
+  if (!confirm("Are you sure you want to cancel this appointment?")) return;
+
+  const button = $("#cancel");
+  button.disabled = true;
+  button.textContent = "Cancelling...";
+
+  try {
+    const result = await manage("cancel");
+
+    booking.status = "cancelled";
+
+    message(
+      result.message || "Your appointment has been cancelled.",
+      "success"
+    );
+
+    render();
+  } catch (error) {
+    message(error.message);
+    button.disabled = false;
+    button.textContent = "Cancel booking";
+  }
+}
+
+async function initialize() {
+  if (!token || token.length < 30) {
+    $("#content").innerHTML = `
+      <div class="details">
+        <b>Invalid management link</b>
+        <p class="muted">This link is missing its secure booking token. Please open the original link from your confirmation email.</p>
+      </div>`;
+    return;
+  }
+
+  try {
+    const data = await request(API + "?token=" + encodeURIComponent(token));
+    booking = data.booking;
+
+    if (!booking) throw new Error("Your booking could not be found.");
+
+    render();
+  } catch (error) {
+    $("#content").innerHTML = `
+      <div class="details">
+        <b>Unable to load booking</b>
+        <p class="muted">${escapeHTML(error.message)}</p>
+      </div>`;
+  }
+}
+
+initialize();
+</script>
+</body>
+</html>
